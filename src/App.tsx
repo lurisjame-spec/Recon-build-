@@ -224,10 +224,10 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20 text-slate-900 dark:bg-[#0B0C0E] dark:text-slate-100 md:pb-12">
+    <div className="min-h-screen bg-slate-50 pb-24 text-slate-900 dark:bg-[#0B0C0E] dark:text-slate-100 md:pb-12">
       {/* Top Bar Contract: 3 zones separated by gap-8 */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-[#0B0C0E]/95">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md dark:border-slate-800 dark:bg-[#0B0C0E]/95">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:h-16 sm:gap-8 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => handleSwitchTab("steps")}
@@ -279,7 +279,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleSwitchTab("notes")}
-              className="inline-flex min-h-[40px] items-center rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0 dark:bg-[#FF5733] dark:text-slate-950 dark:hover:bg-[#ff6d4d]"
+              className="inline-flex min-h-[38px] items-center rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 whitespace-nowrap shrink-0 dark:bg-[#FF5733] dark:text-slate-950 dark:hover:bg-[#ff6d4d]"
             >
               Add Note
             </button>
@@ -463,10 +463,10 @@ export default function App() {
         </div>
       </footer>
 
-      {/* Mobile Bottom Thumb Navigation (compact h-14, <=15% viewport height) */}
+      {/* Mobile Bottom Thumb Navigation (compact h-14 + safe-area-inset-bottom) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed right-0 bottom-0 left-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-[#0B0C0E]/95 md:hidden"
+        className="fixed right-0 bottom-0 left-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md dark:border-slate-800 dark:bg-[#0B0C0E]/95 md:hidden"
       >
         <div className="grid h-14 grid-cols-3 items-center">
           <button
