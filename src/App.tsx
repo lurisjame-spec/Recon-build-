@@ -8,7 +8,10 @@ import {
 } from "lucide-react";
 import { DirectoryView } from "./components/DirectoryView";
 import { NotesView, type UserNote } from "./components/NotesView";
-import { StepByStepView } from "./components/StepByStepView";
+import {
+  type SavedTarget,
+  StepByStepView,
+} from "./components/StepByStepView";
 import { SOURCE_META } from "./data/toolkitData";
 
 type ActiveTab = "steps" | "directory" | "notes";
@@ -18,9 +21,13 @@ const STORAGE_DOMAIN_KEY = "recon-manual-target-domain-v1";
 const STORAGE_ORG_KEY = "recon-manual-target-org-v1";
 const STORAGE_THEME_KEY = "recon-manual-theme-v1";
 const STORAGE_NOTES_KEY = "recon-manual-notes-v1";
+const STORAGE_PINNED_KEY = "recon-manual-pinned-tools-v1";
+const STORAGE_TARGETS_KEY = "recon-manual-saved-targets-v1";
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("steps");
+  const [emblemFailed, setEmblemFailed] = useState(false);
+
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     try {
       return localStorage.getItem(STORAGE_THEME_KEY) === "dark";
@@ -58,6 +65,24 @@ export default function App() {
     try {
       const raw = localStorage.getItem(STORAGE_NOTES_KEY);
       return raw ? (JSON.parse(raw) as UserNote[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [pinnedTools, setPinnedTools] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_PINNED_KEY);
+      return raw ? (JSON.parse(raw) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [savedTargets, setSavedTargets] = useState<SavedTarget[]>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_TARGETS_KEY);
+      return raw ? (JSON.parse(raw) as SavedTarget[]) : [];
     } catch {
       return [];
     }
@@ -112,12 +137,59 @@ export default function App() {
     }
   }, [notes]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_PINNED_KEY, JSON.stringify(pinnedTools));
+    } catch {
+      // ignore
+    }
+  }, [pinnedTools]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_TARGETS_KEY, JSON.stringify(savedTargets));
+    } catch {
+      // ignore
+    }
+  }, [savedTargets]);
+
   function handleToggleStepComplete(stepId: string) {
     setCompletedSteps((prev) =>
       prev.includes(stepId)
         ? prev.filter((id) => id !== stepId)
         : [...prev, stepId]
     );
+  }
+
+  function handleTogglePin(toolKey: string) {
+    setPinnedTools((prev) =>
+      prev.includes(toolKey)
+        ? prev.filter((k) => k !== toolKey)
+        : [...prev, toolKey]
+    );
+  }
+
+  function handleSaveTarget(domain: string, org: string) {
+    const cleanDomain = domain.trim() || "target.com";
+    const cleanOrg = org.trim() || "Target Inc";
+    setSavedTargets((prev) => {
+      const exists = prev.some(
+        (t) => t.domain === cleanDomain && t.org === cleanOrg
+      );
+      if (exists) return prev;
+      return [
+        {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          domain: cleanDomain,
+          org: cleanOrg,
+        },
+        ...prev,
+      ].slice(0, 8);
+    });
+  }
+
+  function handleDeleteTarget(id: string) {
+    setSavedTargets((prev) => prev.filter((t) => t.id !== id));
   }
 
   function handleAddNote(noteInput: Omit<UserNote, "id" | "updatedAt">) {
@@ -217,23 +289,69 @@ export default function App() {
 
       {/* Main Content Container */}
       <main className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
-        {/* Compact Workspace Summary & Theme Toolbar */}
-        <section className="mb-8 flex flex-col gap-5 border-b border-slate-200 pb-6 dark:border-slate-800 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl space-y-2">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              <span>Collected by {SOURCE_META.collectedBy}</span>
-              <span className="mx-2" aria-hidden="true">·</span>
-              <span>Checked {SOURCE_META.checkedDate}</span>
-            </p>
-            <h1
-              className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl"
-              style={{ textWrap: "balance" }}
-            >
-              Bug bounty recon, step by step.
-            </h1>
-            <p className="max-w-[68ch] text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
-              All 100 tools, 16 stages, and 71 copy-paste commands organized in one clear field manual, with custom bypass and recon notes saved locally.
-            </p>
+        {/* Hero Summary + Emblem + Theme Switch */}
+        <section className="mb-8 flex flex-col gap-6 border-b border-slate-200 pb-6 dark:border-slate-800 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-start gap-5">
+            <div className="hidden h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-[#0E1014] dark:border-slate-800 sm:block">
+              {!emblemFailed ? (
+                <img
+                  src="/src/assets/images/recon_manual_emblem_1796786361854.jpg"
+                  alt="Recon Manual target reticle emblem"
+                  referrerPolicy="no-referrer"
+                  onError={() => setEmblemFailed(true)}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <svg
+                  viewBox="0 0 64 64"
+                  className="h-full w-full p-2"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="20"
+                    fill="none"
+                    stroke="#FF5733"
+                    strokeWidth="2.5"
+                  />
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="13"
+                    fill="none"
+                    stroke="#F1ECE4"
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M32 7v16M32 41v16M7 32h16M41 32h16"
+                    stroke="#F1ECE4"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="32" cy="32" r="3.5" fill="#FF5733" />
+                </svg>
+              )}
+            </div>
+
+            <div className="max-w-2xl space-y-2">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span>Collected by {SOURCE_META.collectedBy}</span>
+                <span className="mx-2" aria-hidden="true">
+                  ·
+                </span>
+                <span>Checked {SOURCE_META.checkedDate}</span>
+              </p>
+              <h1
+                className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl"
+                style={{ textWrap: "balance" }}
+              >
+                Bug bounty recon, step by step.
+              </h1>
+              <p className="max-w-[65ch] text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+                All 100 tools, 16 stages, and 71 copy-paste commands organized in one clear field manual, with tool pinning, target profiles, script export, and local bypass notes.
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-6">
@@ -248,10 +366,10 @@ export default function App() {
               </div>
               <div>
                 <dt className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                  Stages
+                  Pinned
                 </dt>
                 <dd className="font-display text-xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
-                  {SOURCE_META.totalStages}
+                  {pinnedTools.length}
                 </dd>
               </div>
               <div>
@@ -300,17 +418,27 @@ export default function App() {
             targetOrg={targetOrg}
             onTargetDomainChange={setTargetDomain}
             onTargetOrgChange={setTargetOrg}
+            savedTargets={savedTargets}
+            onSaveTarget={handleSaveTarget}
+            onDeleteTarget={handleDeleteTarget}
             completedSteps={completedSteps}
             onToggleStepComplete={handleToggleStepComplete}
             onResetProgress={() => setCompletedSteps([])}
             notes={notes}
             onAddNote={handleAddNote}
             onOpenNotes={() => handleSwitchTab("notes")}
+            pinnedTools={pinnedTools}
+            onTogglePin={handleTogglePin}
           />
         )}
 
         {activeTab === "directory" && (
-          <DirectoryView targetDomain={targetDomain} targetOrg={targetOrg} />
+          <DirectoryView
+            targetDomain={targetDomain}
+            targetOrg={targetOrg}
+            pinnedTools={pinnedTools}
+            onTogglePin={handleTogglePin}
+          />
         )}
 
         {activeTab === "notes" && (
@@ -330,7 +458,7 @@ export default function App() {
             Collected by {SOURCE_META.collectedBy}
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            100 recon tools · 16 stages · 71 commands · Custom notes saved locally
+            100 recon tools · 16 stages · 71 commands · Custom notes & pins saved locally
           </p>
         </div>
       </footer>

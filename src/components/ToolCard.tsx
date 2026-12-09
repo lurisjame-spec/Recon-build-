@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Bookmark } from "lucide-react";
 import type { ReconTool } from "../data/toolkitData";
 import { CommandBox } from "./CommandBox";
 
@@ -7,6 +7,12 @@ interface ToolCardProps {
   targetDomain: string;
   targetOrg: string;
   stageLabel?: string;
+  isPinned?: boolean;
+  onTogglePin?: (toolKey: string) => void;
+}
+
+export function getToolKey(tool: ReconTool): string {
+  return `${tool.index}-${tool.name}`;
 }
 
 export function ToolCard({
@@ -14,6 +20,8 @@ export function ToolCard({
   targetDomain,
   targetOrg,
   stageLabel,
+  isPinned = false,
+  onTogglePin,
 }: ToolCardProps) {
   const metadataParts = [
     tool.index,
@@ -21,17 +29,47 @@ export function ToolCard({
     ...(stageLabel ? [stageLabel] : []),
     ...tool.meta,
   ];
+  const toolKey = getToolKey(tool);
 
   return (
-    <article className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300 dark:border-slate-800 dark:bg-[#13151A] dark:hover:border-slate-700">
+    <article
+      className={`flex flex-col justify-between gap-4 rounded-2xl border bg-white p-5 transition-colors dark:bg-[#13151A] ${
+        isPinned
+          ? "border-[#E03E1A]/50 dark:border-[#FF5733]/50"
+          : "border-slate-200 hover:border-slate-300 dark:border-slate-800 dark:hover:border-slate-700"
+      }`}
+    >
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-500 dark:text-slate-400">
-          {metadataParts.map((item, idx) => (
-            <span key={`${item}-${idx}`} className="inline-flex items-center gap-2 tabular-nums">
-              {idx > 0 && <span aria-hidden="true">·</span>}
-              <span>{item}</span>
-            </span>
-          ))}
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            {metadataParts.map((item, idx) => (
+              <span
+                key={`${item}-${idx}`}
+                className="inline-flex items-center gap-2 tabular-nums"
+              >
+                {idx > 0 && <span aria-hidden="true">·</span>}
+                <span>{item}</span>
+              </span>
+            ))}
+          </div>
+
+          {onTogglePin && (
+            <button
+              type="button"
+              onClick={() => onTogglePin(toolKey)}
+              aria-label={isPinned ? `Unpin ${tool.name}` : `Pin ${tool.name}`}
+              aria-pressed={isPinned}
+              className={`inline-flex min-h-[34px] min-w-[34px] shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                isPinned
+                  ? "border-[#E03E1A]/30 bg-[#E03E1A]/10 text-[#E03E1A] dark:border-[#FF5733]/40 dark:bg-[#FF5733]/15 dark:text-[#FF5733]"
+                  : "border-slate-200 text-slate-400 hover:bg-slate-50 hover:text-slate-700 dark:border-slate-800 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+              }`}
+            >
+              <Bookmark
+                className={`h-3.5 w-3.5 ${isPinned ? "fill-current" : ""}`}
+              />
+            </button>
+          )}
         </div>
 
         <div>
@@ -71,6 +109,11 @@ export function ToolCard({
             <span>{tool.sourceLabel}</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
+          {isPinned && (
+            <span className="font-medium text-[#E03E1A] dark:text-[#FF5733]">
+              Pinned
+            </span>
+          )}
         </div>
       </div>
     </article>

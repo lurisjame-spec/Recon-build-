@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer vermilion target ring -->
+    <path
+        android:strokeColor="#FF5733"
+        android:strokeWidth="3.2"
+        android:pathData="M54,26 A28,28 0 1,0 54,82 A28,28 0 1,0 54,26 Z" />
+    <!-- Mid ivory reticle ring -->
+    <path
+        android:strokeColor="#F1ECE4"
+        android:strokeWidth="2.4"
+        android:pathData="M54,35 A19,19 0 1,0 54,73 A19,19 0 1,0 54,35 Z" />
+    <!-- Inner accent ring -->
+    <path
+        android:strokeColor="#FF5733"
+        android:strokeWidth="1.8"
+        android:pathData="M54,43 A11,11 0 1,0 54,65 A11,11 0 1,0 54,43 Z" />
+    <!-- Precision crosshair lines -->
+    <path
+        android:strokeColor="#F1ECE4"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:pathData="M54,21 L54,44 M54,64 L54,87 M21,54 L44,54 M64,54 L87,54" />
+    <!-- Center beacon -->
+    <path
+        android:fillColor="#FF5733"
+        android:pathData="M54,49.5 A4.5,4.5 0 1,0 54,58.5 A4.5,4.5 0 1,0 54,49.5 Z" />
+</vector>
