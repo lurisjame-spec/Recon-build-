@@ -1,0 +1,6 @@
+{
+  "name": "Recon Manual & APK Builder",
+  "description": "Step-by-step bug bounty recon field manual and Android APK project builder using all 100 tools, 16 stages, and 71 commands collected from bugbounty.beacon.host.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
